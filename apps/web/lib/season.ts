@@ -91,7 +91,7 @@ export const BACKFILL_UNTIL = "2026-10-07"
 
 // How many days, counting today, a check-in can still be logged or changed.
 // Older days are locked so past weeks' standings can't be rewritten
-export const EDIT_WINDOW_DAYS = 7
+export const EDIT_WINDOW_DAYS = 30
 
 // Earliest day index a member can still log or edit, given their today.
 // `today` is the real day index, which can run past the end of the season

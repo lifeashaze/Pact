@@ -72,7 +72,7 @@ export function WeightProgress({
             </span>
           ) : proj.kind === "stalled" ? (
             <span className="text-muted-foreground">
-              Not heading toward {member.goalWeight} kg over the last 2 weeks
+              Not heading toward {member.goalWeight} kg at your average so far
             </span>
           ) : (
             <>
@@ -80,7 +80,7 @@ export function WeightProgress({
                 {member.goalWeight} kg in about {weeksText(proj.weeks)}
               </span>
               <span className="block text-sm text-muted-foreground">
-                Around {longDate(proj.day)}, at {signed(pace.recentPerWeek!, 2)}{" "}
+                Around {longDate(proj.day)}, at {signed(pace.projectionPerWeek!, 2)}{" "}
                 kg a week
               </span>
             </>

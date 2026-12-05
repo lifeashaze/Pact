@@ -168,16 +168,15 @@ export function weightPace(
   const current = latest.low!
   const start = member.startWeight
 
-  // Season pace needs a full week of data to mean anything
+  // Average weekly change so far: the whole change since the start, spread over every
+  // day of the season up to today. Needs a full week of data to mean anything
+  const daysSoFar = today + 1
   const seasonPerWeek =
-    start !== undefined && latest.end >= 6
-      ? ((current - start) / (latest.end + 1)) * 7
+    start !== undefined && daysSoFar >= 7
+      ? ((current - start) / daysSoFar) * 7
       : undefined
-  // The prediction leans on the last two weeks so it follows how things are going now
-  const earlier = [...rows].reverse().find((r) => r.week <= latest.week - 2)
-  const recentPerWeek = earlier
-    ? (current - earlier.low!) / (latest.week - earlier.week)
-    : (latest.change ?? seasonPerWeek)
+  // The prediction runs at that same average, so it matches the number shown above it
+  const projectionPerWeek = seasonPerWeek ?? latest.change
 
   const goal = member.goalWeight
   const dir = weightDirection(member)
@@ -188,10 +187,10 @@ export function weightPace(
     | undefined
   if (goal !== undefined && (goal - current) * dir <= EPSILON)
     projection = { kind: "reached" }
-  else if (goal !== undefined && recentPerWeek !== undefined) {
-    if (recentPerWeek * dir <= 0.01) projection = { kind: "stalled" }
+  else if (goal !== undefined && projectionPerWeek !== undefined) {
+    if (projectionPerWeek * dir <= 0.01) projection = { kind: "stalled" }
     else {
-      const w = (goal - current) / recentPerWeek
+      const w = (goal - current) / projectionPerWeek
       projection = { kind: "date", weeks: w, day: today + Math.ceil(w * 7) }
     }
   }
@@ -202,7 +201,7 @@ export function weightPace(
     previous: rows.at(-2)?.low ?? (rows.length === 1 ? start : undefined),
     current,
     seasonPerWeek,
-    recentPerWeek,
+    projectionPerWeek,
     projection,
     // Percent of what you weigh now, so it keeps adapting as you lose
     percentOf: (change: number | undefined) =>
